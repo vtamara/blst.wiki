@@ -26,7 +26,7 @@ The summary of results is:
 | 1 | Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz | 0 | 0 | 28 | 0 | No | 
 | 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 29 | 29 | 28 | 0 | No |
 | 3 | AMD Ryzen 5 4600G 3700.01 MHz | 29 | 29 | 29 | 29 | Yes |
-| 4 | AMD FX(tm)-8350  4000.42 MHz | 0 | 0 | 28 |  0 | 
+| 4 | AMD FX(tm)-8350  4000.42 MHz | 0 | 0 | 28 |  0 | No |
 
 
 # 1. Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz (c)
