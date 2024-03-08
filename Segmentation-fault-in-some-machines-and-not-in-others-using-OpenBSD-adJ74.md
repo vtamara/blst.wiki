@@ -1,0 +1,782 @@
+```
+dmesg | grep cpu0
+git clone git@github.com:supranational/blst
+cd blst/bindings/go
+go build
+go test -v
+go clean
+go clean -cache
+CGO_CFLAGS="-O2 -D__BLST_PORTABLE__" go build 
+CGO_CFLAGS="-O2 -D__BLST_PORTABLE__" go test -v
+```
+
+
+# 1. 
+
+```
+cpu0 at mainbus0: apid 0 (boot processor)
+cpu0: Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz, 3791.30 MHz, 06-3c-03, patch 00000012
+cpu0: FPU,VME,DE,PSE,TSC,MSR,PAE,MCE,CX8,APIC,SEP,MTRR,PGE,MCA,CMOV,PAT,PSE36,CFLUSH,DS,ACPI,MMX,FXSR,SSE,SSE2,SS,HTT,TM,PBE,SSE3,PCLMUL,DTES64,MWAIT,DS-CPL,VMX,SMX,EST,TM2,SSSE3,SDBG,FMA3,CX16,xTPR,PDCM,PCID,SSE4.1,SSE4.2,x2APIC,MOVBE,POPCNT,DEADLINE,AES,XSAVE,AVX,F16C,RDRAND,NXE,PAGE1GB,RDTSCP,LONG,LAHF,ABM,PERF,ITSC,FSGSBASE,TSC_ADJUST,BMI1,HLE,AVX2,SMEP,BMI2,ERMS,INVPCID,RTM,SENSOR,ARAT,XSAVEOPT,MELTDOWN
+cpu0: 32KB 64b/line 8-way D-cache, 32KB 64b/line 8-way I-cache, 256KB 64b/line 8-way L2 cache, 8MB 64b/line 16-way L3 cache
+cpu0: smt 0, core 0, package 0
+cpu0: apic clock running at 99MHz
+cpu0: mwait min=64, max=64, C-substates=0.2.1.2.4, IBE
+acpicpu0 at acpi0: C2(500@67 mwait.1@0x10), C1(1000@1 mwait.1), PSS
+cpu0: using Broadwell MDS workaround
+cpu0: Enhanced SpeedStep 3791 MHz: speeds: 3601, 3600, 3400, 3200, 3000, 2800, 2600, 2400, 2200, 2000, 1800, 1600, 1400, 1200, 1000, 800 MHz
+```
+
+First test
+
+```
+Caught SIGILL in blst_cgo_init, consult <blst>/bindings/go/README.md.
+exit status 132
+FAIL	github.com/supranational/blst/bindings/go	0.003s
+```
+
+Second test
+
+```
+=== RUN   TestG1HashToCurve
+=== PAUSE TestG1HashToCurve
+=== RUN   TestG2HashToCurve
+=== PAUSE TestG2HashToCurve
+=== RUN   TestExpandMessageXmd
+=== PAUSE TestExpandMessageXmd
+=== RUN   TestMillerLoopN
+=== PAUSE TestMillerLoopN
+=== RUN   TestInfinityMinPk
+=== PAUSE TestInfinityMinPk
+=== RUN   TestSerdesMinPk
+=== PAUSE TestSerdesMinPk
+=== RUN   TestSignVerifyMinPk
+=== PAUSE TestSignVerifyMinPk
+=== RUN   TestSignVerifyAugMinPk
+=== PAUSE TestSignVerifyAugMinPk
+=== RUN   TestSignVerifyEncodeMinPk
+=== PAUSE TestSignVerifyEncodeMinPk
+=== RUN   TestSignVerifyAggregateMinPk
+=== PAUSE TestSignVerifyAggregateMinPk
+=== RUN   TestSignMultipleVerifyAggregateMinPk
+=== PAUSE TestSignMultipleVerifyAggregateMinPk
+=== RUN   TestBatchUncompressMinPk
+=== PAUSE TestBatchUncompressMinPk
+=== RUN   TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+=== PAUSE TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+=== RUN   TestEmptyMessageMinPk
+=== PAUSE TestEmptyMessageMinPk
+=== RUN   TestEmptySignatureMinPk
+=== PAUSE TestEmptySignatureMinPk
+=== RUN   TestMultiScalarP1
+=== PAUSE TestMultiScalarP1
+=== RUN   TestInfinityMinSig
+=== PAUSE TestInfinityMinSig
+=== RUN   TestSerdesMinSig
+=== PAUSE TestSerdesMinSig
+=== RUN   TestSignVerifyMinSig
+=== PAUSE TestSignVerifyMinSig
+=== RUN   TestSignVerifyAugMinSig
+=== PAUSE TestSignVerifyAugMinSig
+=== RUN   TestSignVerifyEncodeMinSig
+=== PAUSE TestSignVerifyEncodeMinSig
+=== RUN   TestSignVerifyAggregateMinSig
+=== PAUSE TestSignVerifyAggregateMinSig
+=== RUN   TestSignMultipleVerifyAggregateMinSig
+=== PAUSE TestSignMultipleVerifyAggregateMinSig
+=== RUN   TestBatchUncompressMinSig
+=== PAUSE TestBatchUncompressMinSig
+=== RUN   TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+=== PAUSE TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+=== RUN   TestEmptyMessageMinSig
+=== PAUSE TestEmptyMessageMinSig
+=== RUN   TestEmptySignatureMinSig
+=== PAUSE TestEmptySignatureMinSig
+=== RUN   TestMultiScalarP2
+=== PAUSE TestMultiScalarP2
+=== CONT  TestG1HashToCurve
+=== CONT  TestEmptySignatureMinPk
+=== CONT  TestSignVerifyAggregateMinSig
+=== CONT  TestSignVerifyAugMinPk
+SIGSEGV: segmentation violation
+PC=0x4e19e9 m=4 sigcode=2 addr=0x4e2a80
+signal arrived during cgo execution
+
+goroutine 28 gp=0xc00014a380 m=4 mp=0xc00004d808 [syscall]:
+runtime.cgocall(0x4bcf50, 0xc000141c60)
+	/usr/local/go/src/runtime/cgocall.go:157 +0x4b fp=0xc000141c38 sp=0xc000141c00 pc=0x36a9ab
+github.com/supranational/blst/bindings/go._Cfunc_blst_keygen(0xc00019c020, 0xc00019c000, 0x20, 0x0, 0x0)
+	_cgo_gotypes.go:467 +0x45 fp=0xc000141c60 sp=0xc000141c38 pc=0x4ac4a5
+github.com/supranational/blst/bindings/go.KeyGen({0xc00019c000, 0x20, 0x0?}, {0x0, 0x0, 0x18?})
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:233 +0x88 fp=0xc000141ca0 sp=0xc000141c60 pc=0x4af8c8
+github.com/supranational/blst/bindings/go.genRandomKeyMinSig()
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:481 +0x52 fp=0xc000141ce8 sp=0xc000141ca0 pc=0x4a7cd2
+github.com/supranational/blst/bindings/go.generateBatchTestDataUncompressedMinSig(0x1)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:518 +0x22a fp=0xc000141e20 sp=0xc000141ce8 pc=0x4a862a
+github.com/supranational/blst/bindings/go.TestSignVerifyAggregateMinSig(0xc0001469c0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:204 +0x54 fp=0xc000141f70 sp=0xc000141e20 pc=0x4a3034
+testing.tRunner(0xc0001469c0, 0x24f050)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000141fc0 sp=0xc000141f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000141fe0 sp=0xc000141fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000141fe8 sp=0xc000141fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 1 gp=0xc0000061c0 m=nil [chan receive]:
+runtime.gopark(0x3964b9ef?, 0xc00005b960?, 0x76?, 0x1c?, 0xc00005b978?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00005b928 sp=0xc00005b908 pc=0x3a056e
+runtime.chanrecv(0xc00006e0e0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00005b9a0 sp=0xc00005b928 pc=0x36c5ff
+runtime.chanrecv1(0xc0000242a0?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00005b9c8 sp=0xc00005b9a0 pc=0x36c232
+testing.tRunner.func1()
+	/usr/local/go/src/testing/testing.go:1650 +0x4ab fp=0xc00005bb60 sp=0xc00005b9c8 pc=0x43fceb
+testing.tRunner(0xc00010e4e0, 0xc00005bc70)
+	/usr/local/go/src/testing/testing.go:1695 +0x134 fp=0xc00005bbb0 sp=0xc00005bb60 pc=0x43f7b4
+testing.runTests(0xc0000120d8, {0x50cce0, 0x1c, 0x1c}, {0x1?, 0x42934e?, 0x510920?})
+	/usr/local/go/src/testing/testing.go:2159 +0x445 fp=0xc00005bca0 sp=0xc00005bbb0 pc=0x442625
+testing.(*M).Run(0xc00010a0a0)
+	/usr/local/go/src/testing/testing.go:2027 +0x68b fp=0xc00005bed0 sp=0xc00005bca0 pc=0x44102b
+main.main()
+	_testmain.go:133 +0x16c fp=0xc00005bf50 sp=0xc00005bed0 pc=0x4bc92c
+runtime.main()
+	/usr/local/go/src/runtime/proc.go:271 +0x28b fp=0xc00005bfe0 sp=0xc00005bf50 pc=0x3a012b
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00005bfe8 sp=0xc00005bfe0 pc=0x3d4ba1
+
+goroutine 2 gp=0xc000006c40 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000046fa8 sp=0xc000046f88 pc=0x3a056e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.forcegchelper()
+	/usr/local/go/src/runtime/proc.go:326 +0xa5 fp=0xc000046fe0 sp=0xc000046fa8 pc=0x3a03e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000046fe8 sp=0xc000046fe0 pc=0x3d4ba1
+created by runtime.init.6 in goroutine 1
+	/usr/local/go/src/runtime/proc.go:314 +0x1a
+
+goroutine 3 gp=0xc000007180 m=nil [GC sweep wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000047780 sp=0xc000047760 pc=0x3a056e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.bgsweep(0xc00006e000)
+	/usr/local/go/src/runtime/mgcsweep.go:278 +0x94 fp=0xc0000477c8 sp=0xc000047780 pc=0x38b3b4
+runtime.gcenable.gowrap1()
+	/usr/local/go/src/runtime/mgc.go:203 +0x25 fp=0xc0000477e0 sp=0xc0000477c8 pc=0x37fde5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc0000477e8 sp=0xc0000477e0 pc=0x3d4ba1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:203 +0x66
+
+goroutine 4 gp=0xc000007340 m=nil [GC scavenge wait]:
+runtime.gopark(0xc00006e000?, 0x27b188?, 0x1?, 0x0?, 0xc000007340?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000047f78 sp=0xc000047f58 pc=0x3a056e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.(*scavengerState).park(0x510a40)
+	/usr/local/go/src/runtime/mgcscavenge.go:425 +0x49 fp=0xc000047fa8 sp=0xc000047f78 pc=0x388dc9
+runtime.bgscavenge(0xc00006e000)
+	/usr/local/go/src/runtime/mgcscavenge.go:653 +0x3c fp=0xc000047fc8 sp=0xc000047fa8 pc=0x38933c
+runtime.gcenable.gowrap2()
+	/usr/local/go/src/runtime/mgc.go:204 +0x25 fp=0xc000047fe0 sp=0xc000047fc8 pc=0x37fd85
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000047fe8 sp=0xc000047fe0 pc=0x3d4ba1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:204 +0xa5
+
+goroutine 5 gp=0xc000007c00 m=nil [finalizer wait]:
+runtime.gopark(0xc000046648?, 0x373b05?, 0xa8?, 0x1?, 0xc0000061c0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000046620 sp=0xc000046600 pc=0x3a056e
+runtime.runfinq()
+	/usr/local/go/src/runtime/mfinal.go:194 +0x107 fp=0xc0000467e0 sp=0xc000046620 pc=0x37ee27
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc0000467e8 sp=0xc0000467e0 pc=0x3d4ba1
+created by runtime.createfing in goroutine 1
+	/usr/local/go/src/runtime/mfinal.go:164 +0x3d
+
+goroutine 6 gp=0xc000007dc0 m=0 mp=0x5113c0 [syscall]:
+runtime.cgocall(0x4bce90, 0xc00005cde0)
+	/usr/local/go/src/runtime/cgocall.go:157 +0x4b fp=0xc00005cdb8 sp=0xc00005cd80 pc=0x36a9ab
+github.com/supranational/blst/bindings/go._Cfunc_blst_hash_to_g1(0xc00017e090, 0x0, 0x0, 0xc000022140, 0x32, 0x0, 0x0)
+	_cgo_gotypes.go:429 +0x45 fp=0xc00005cde0 sp=0xc00005cdb8 pc=0x4ac1a5
+github.com/supranational/blst/bindings/go.HashToG1({0x5702a0, 0x0, 0x2410be?}, {0xc000022140, 0x32, 0xc00005ceb8?}, {0x0, 0x0, 0xc00005ce90?})
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:1934 +0xc5 fp=0xc00005ce30 sp=0xc00005cde0 pc=0x4b6ae5
+github.com/supranational/blst/bindings/go.jsonG1HashToCurve(0xc00010e680, {0x24d7d2, 0x3d})
+	/home/vtamara/comp/go/blst/bindings/go/blst_htoc_test.go:74 +0x3fb fp=0xc00005cf48 sp=0xc00005ce30 pc=0x49581b
+github.com/supranational/blst/bindings/go.TestG1HashToCurve(0xc00010e680)
+	/home/vtamara/comp/go/blst/bindings/go/blst_htoc_test.go:87 +0x2e fp=0xc00005cf70 sp=0xc00005cf48 pc=0x495a4e
+testing.tRunner(0xc00010e680, 0x24eff0)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00005cfc0 sp=0xc00005cf70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00005cfe0 sp=0xc00005cfc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00005cfe8 sp=0xc00005cfe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 7 gp=0xc000130000 m=nil [runnable]:
+runtime.gopark(0xc000108be8?, 0xc000070000?, 0x0?, 0x0?, 0xc00005de60?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00005de10 sp=0xc00005ddf0 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00005de88 sp=0xc00005de10 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00005deb0 sp=0xc00005de88 pc=0x36c232
+testing.(*T).Parallel(0xc00010e820)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc00005df48 sp=0xc00005deb0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestG2HashToCurve(0xc00010e820)
+	/home/vtamara/comp/go/blst/bindings/go/blst_htoc_test.go:170 +0x18 fp=0xc00005df70 sp=0xc00005df48 pc=0x496678
+testing.tRunner(0xc00010e820, 0x24eff8)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00005dfc0 sp=0xc00005df70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00005dfe0 sp=0xc00005dfc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00005dfe8 sp=0xc00005dfe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 8 gp=0xc0001301c0 m=nil [runnable]:
+runtime.gopark(0xc000108cb8?, 0xc000070000?, 0x0?, 0x0?, 0xc000056e60?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000056e10 sp=0xc000056df0 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000056e88 sp=0xc000056e10 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000056eb0 sp=0xc000056e88 pc=0x36c232
+testing.(*T).Parallel(0xc00010e9c0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000056f48 sp=0xc000056eb0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestExpandMessageXmd(0xc00010e9c0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_htoc_test.go:224 +0x18 fp=0xc000056f70 sp=0xc000056f48 pc=0x496cd8
+testing.tRunner(0xc00010e9c0, 0x24efe8)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000056fc0 sp=0xc000056f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000056fe0 sp=0xc000056fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000056fe8 sp=0xc000056fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 9 gp=0xc000130380 m=nil [runnable]:
+runtime.gopark(0xc000108d88?, 0xc000070000?, 0x0?, 0x0?, 0xc000057b50?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000057b00 sp=0xc000057ae0 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000057b78 sp=0xc000057b00 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000057ba0 sp=0xc000057b78 pc=0x36c232
+testing.(*T).Parallel(0xc00010eb60)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000057c38 sp=0xc000057ba0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestMillerLoopN(0xc00010eb60)
+	/home/vtamara/comp/go/blst/bindings/go/blst_miller_loop_test.go:9 +0x2a fp=0xc000057f70 sp=0xc000057c38 pc=0x496d4a
+testing.tRunner(0xc00010eb60, 0x24f010)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000057fc0 sp=0xc000057f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000057fe0 sp=0xc000057fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000057fe8 sp=0xc000057fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 10 gp=0xc000130540 m=nil [runnable]:
+runtime.gopark(0xc000108e58?, 0xc000070000?, 0x0?, 0x0?, 0xc000058e58?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000058e08 sp=0xc000058de8 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000058e80 sp=0xc000058e08 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000058ea8 sp=0xc000058e80 pc=0x36c232
+testing.(*T).Parallel(0xc00010ed00)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000058f40 sp=0xc000058ea8 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestInfinityMinPk(0xc00010ed00?)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:32 +0x13 fp=0xc000058f70 sp=0xc000058f40 pc=0x497393
+testing.tRunner(0xc00010ed00, 0x24f000)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000058fc0 sp=0xc000058f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000058fe0 sp=0xc000058fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000058fe8 sp=0xc000058fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 11 gp=0xc000130700 m=nil [runnable]:
+runtime.gopark(0xc000108f28?, 0xc000070000?, 0x0?, 0x0?, 0xc000059dc8?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000059d78 sp=0xc000059d58 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000059df0 sp=0xc000059d78 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000059e18 sp=0xc000059df0 pc=0x36c232
+testing.(*T).Parallel(0xc00010eea0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000059eb0 sp=0xc000059e18 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSerdesMinPk(0xc00010eea0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:39 +0x35 fp=0xc000059f70 sp=0xc000059eb0 pc=0x497435
+testing.tRunner(0xc00010eea0, 0x24f028)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000059fc0 sp=0xc000059f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000059fe0 sp=0xc000059fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000059fe8 sp=0xc000059fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 12 gp=0xc0001308c0 m=nil [runnable]:
+runtime.gopark(0xc000108ff8?, 0xc000070000?, 0x0?, 0x0?, 0xc000138a10?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc0001389c0 sp=0xc0001389a0 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000138a38 sp=0xc0001389c0 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000138a60 sp=0xc000138a38 pc=0x36c232
+testing.(*T).Parallel(0xc00010f040)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000138af8 sp=0xc000138a60 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyMinPk(0xc00010f040)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:85 +0x2a fp=0xc000138f70 sp=0xc000138af8 pc=0x4978ca
+testing.tRunner(0xc00010f040, 0x24f088)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000138fc0 sp=0xc000138f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000138fe0 sp=0xc000138fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000138fe8 sp=0xc000138fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 13 gp=0xc000130a80 m=7 mp=0xc000180008 [syscall]:
+runtime.cgocall(0x4bcf50, 0xc000139df0)
+	/usr/local/go/src/runtime/cgocall.go:157 +0x4b fp=0xc000139dc8 sp=0xc000139d90 pc=0x36a9ab
+github.com/supranational/blst/bindings/go._Cfunc_blst_keygen(0xc000206040, 0xc000206020, 0x20, 0x0, 0x0)
+	_cgo_gotypes.go:467 +0x45 fp=0xc000139df0 sp=0xc000139dc8 pc=0x4ac4a5
+github.com/supranational/blst/bindings/go.KeyGen({0xc000206020, 0x20, 0xc172dd2179913321?}, {0x0, 0x0, 0x211120?})
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:233 +0x88 fp=0xc000139e30 sp=0xc000139df0 pc=0x4af8c8
+github.com/supranational/blst/bindings/go.genRandomKeyMinPk()
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:477 +0x52 fp=0xc000139e78 sp=0xc000139e30 pc=0x49d9d2
+github.com/supranational/blst/bindings/go.TestSignVerifyAugMinPk(0xc00010f1e0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:161 +0x2c fp=0xc000139f70 sp=0xc000139e78 pc=0x4985cc
+testing.tRunner(0xc00010f1e0, 0x24f068)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000139fc0 sp=0xc000139f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000139fe0 sp=0xc000139fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000139fe8 sp=0xc000139fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 14 gp=0xc000130c40 m=nil [runnable]:
+runtime.gopark(0xc000109198?, 0xc000070000?, 0x0?, 0x0?, 0xc00013ade0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00013ad90 sp=0xc00013ad70 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00013ae08 sp=0xc00013ad90 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00013ae30 sp=0xc00013ae08 pc=0x36c232
+testing.(*T).Parallel(0xc00010f380)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc00013aec8 sp=0xc00013ae30 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyEncodeMinPk(0xc00010f380)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:180 +0x27 fp=0xc00013af70 sp=0xc00013aec8 pc=0x4989c7
+testing.tRunner(0xc00010f380, 0x24f078)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00013afc0 sp=0xc00013af70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00013afe0 sp=0xc00013afc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00013afe8 sp=0xc00013afe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 15 gp=0xc000130e00 m=nil [runnable]:
+runtime.gopark(0xc000109268?, 0xc000070000?, 0x0?, 0x0?, 0xc00013bd38?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00013bce8 sp=0xc00013bcc8 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00013bd60 sp=0xc00013bce8 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00013bd88 sp=0xc00013bd60 pc=0x36c232
+testing.(*T).Parallel(0xc00010f520)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc00013be20 sp=0xc00013bd88 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyAggregateMinPk(0xc00010f520)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:197 +0x2a fp=0xc00013bf70 sp=0xc00013be20 pc=0x498d0a
+testing.tRunner(0xc00010f520, 0x24f048)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00013bfc0 sp=0xc00013bf70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00013bfe0 sp=0xc00013bfc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00013bfe8 sp=0xc00013bfe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 16 gp=0xc000130fc0 m=nil [runnable]:
+runtime.gopark(0xc000109338?, 0xc000070000?, 0x0?, 0x0?, 0xc000134ac0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000134a70 sp=0xc000134a50 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000134ae8 sp=0xc000134a70 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000134b10 sp=0xc000134ae8 pc=0x36c232
+testing.(*T).Parallel(0xc00010f6c0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000134ba8 sp=0xc000134b10 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignMultipleVerifyAggregateMinPk(0xc00010f6c0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:251 +0x2a fp=0xc000134f70 sp=0xc000134ba8 pc=0x49960a
+testing.tRunner(0xc00010f6c0, 0x24f038)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000134fc0 sp=0xc000134f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000134fe0 sp=0xc000134fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000134fe8 sp=0xc000134fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 18 gp=0xc000131180 m=nil [runnable]:
+runtime.gopark(0xc000109408?, 0xc000070000?, 0x0?, 0x0?, 0xc000135cf0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000135ca0 sp=0xc000135c80 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000135d18 sp=0xc000135ca0 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000135d40 sp=0xc000135d18 pc=0x36c232
+testing.(*T).Parallel(0xc00010f860)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000135dd8 sp=0xc000135d40 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestBatchUncompressMinPk(0xc00010f860)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:331 +0x2a fp=0xc000135f70 sp=0xc000135dd8 pc=0x49a58a
+testing.tRunner(0xc00010f860, 0x24efb8)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000135fc0 sp=0xc000135f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000135fe0 sp=0xc000135fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000135fe8 sp=0xc000135fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 19 gp=0xc000131340 m=nil [runnable]:
+runtime.gopark(0xc0001094d8?, 0xc000070000?, 0x0?, 0x0?, 0xc000136d70?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000136d20 sp=0xc000136d00 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000136d98 sp=0xc000136d20 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000136dc0 sp=0xc000136d98 pc=0x36c232
+testing.(*T).Parallel(0xc00010fa00)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000136e58 sp=0xc000136dc0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyAggregateValidatesInfinitePubkeyMinPk(0xc00010fa00)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:563 +0x2a fp=0xc000136f70 sp=0xc000136e58 pc=0x49ed6a
+testing.tRunner(0xc00010fa00, 0x24f058)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000136fc0 sp=0xc000136f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000136fe0 sp=0xc000136fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000136fe8 sp=0xc000136fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 20 gp=0xc000131500 m=nil [runnable]:
+runtime.gopark(0xc0001095a8?, 0xc000070000?, 0x0?, 0x0?, 0xc000137cc8?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000137c78 sp=0xc000137c58 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000137cf0 sp=0xc000137c78 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000137d18 sp=0xc000137cf0 pc=0x36c232
+testing.(*T).Parallel(0xc00010fba0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000137db0 sp=0xc000137d18 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestEmptyMessageMinPk(0xc00010fba0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:609 +0x2a fp=0xc000137f70 sp=0xc000137db0 pc=0x49f36a
+testing.tRunner(0xc00010fba0, 0x24efc8)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000137fc0 sp=0xc000137f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000137fe0 sp=0xc000137fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000137fe8 sp=0xc000137fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 21 gp=0xc0001316c0 m=nil [chan receive]:
+runtime.gopark(0xc000080008?, 0xc0000a6000?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000142bd8 sp=0xc000142bb8 pc=0x3a056e
+runtime.chanrecv(0xc0000a0000, 0xc000142cc8, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000142c50 sp=0xc000142bd8 pc=0x36c5ff
+runtime.chanrecv1(0x0?, 0x1?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000142c78 sp=0xc000142c50 pc=0x36c232
+github.com/supranational/blst/bindings/go.coreAggregateVerifyPkInG1(0xc000142d90, 0x1, 0xc00009e000, 0x0, {0xc000096030, 0x1, 0x1}, {0x4f4780, 0x2b, 0x2b}, ...)
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:714 +0x416 fp=0xc000142d20 sp=0xc000142c78 pc=0x4b13f6
+github.com/supranational/blst/bindings/go.(*_Ctype_struct___5).AggregateVerifyCompressed(0x43f28f?, {0x0?, 0x34b5e8?, 0x29a3ce?}, 0x1, {0xc000096018, 0x1, 0x1}, 0x0, {0xc000096030, ...}, ...)
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:615 +0x1bb fp=0xc000142dc0 sp=0xc000142d20 pc=0x4b0d1b
+github.com/supranational/blst/bindings/go.(*_Ctype_struct___5).VerifyCompressed(...)
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:530
+github.com/supranational/blst/bindings/go.TestEmptySignatureMinPk(0xc00010fd40)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:632 +0x2be fp=0xc000142f70 sp=0xc000142dc0 pc=0x49f95e
+testing.tRunner(0xc00010fd40, 0x24efd8)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000142fc0 sp=0xc000142f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000142fe0 sp=0xc000142fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000142fe8 sp=0xc000142fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 22 gp=0xc000131880 m=nil [runnable]:
+runtime.gopark(0xc000109748?, 0xc000070000?, 0x0?, 0x0?, 0xc000143de8?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000143d98 sp=0xc000143d78 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000143e10 sp=0xc000143d98 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000143e38 sp=0xc000143e10 pc=0x36c232
+testing.(*T).Parallel(0xc000146000)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000143ed0 sp=0xc000143e38 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestMultiScalarP1(0xc000146000)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minpk_test.go:638 +0x27 fp=0xc000143f70 sp=0xc000143ed0 pc=0x49f9e7
+testing.tRunner(0xc000146000, 0x24f018)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000143fc0 sp=0xc000143f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000143fe0 sp=0xc000143fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000143fe8 sp=0xc000143fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 23 gp=0xc000131a40 m=nil [runnable]:
+runtime.gopark(0xc000109818?, 0xc000070000?, 0x0?, 0x0?, 0xc000144e68?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000144e18 sp=0xc000144df8 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000144e90 sp=0xc000144e18 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000144eb8 sp=0xc000144e90 pc=0x36c232
+testing.(*T).Parallel(0xc0001461a0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000144f50 sp=0xc000144eb8 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestInfinityMinSig(0xc0001461a0?)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:36 +0x13 fp=0xc000144f70 sp=0xc000144f50 pc=0x4a16b3
+testing.tRunner(0xc0001461a0, 0x24f008)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000144fc0 sp=0xc000144f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000144fe0 sp=0xc000144fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000144fe8 sp=0xc000144fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 24 gp=0xc000131c00 m=nil [runnable]:
+runtime.gopark(0xc0001098e8?, 0xc000070000?, 0x0?, 0x0?, 0xc000145dc8?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000145d78 sp=0xc000145d58 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000145df0 sp=0xc000145d78 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000145e18 sp=0xc000145df0 pc=0x36c232
+testing.(*T).Parallel(0xc000146340)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000145eb0 sp=0xc000145e18 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSerdesMinSig(0xc000146340)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:43 +0x35 fp=0xc000145f70 sp=0xc000145eb0 pc=0x4a1735
+testing.tRunner(0xc000146340, 0x24f030)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000145fc0 sp=0xc000145f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000145fe0 sp=0xc000145fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000145fe8 sp=0xc000145fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 25 gp=0xc000131dc0 m=nil [runnable]:
+runtime.gopark(0xc0001099b8?, 0xc000070000?, 0x0?, 0x0?, 0xc00013eb90?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00013eb40 sp=0xc00013eb20 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00013ebb8 sp=0xc00013eb40 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00013ebe0 sp=0xc00013ebb8 pc=0x36c232
+testing.(*T).Parallel(0xc0001464e0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc00013ec78 sp=0xc00013ebe0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyMinSig(0xc0001464e0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:89 +0x2a fp=0xc00013ef70 sp=0xc00013ec78 pc=0x4a1bca
+testing.tRunner(0xc0001464e0, 0x24f090)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00013efc0 sp=0xc00013ef70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00013efe0 sp=0xc00013efc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00013efe8 sp=0xc00013efe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 26 gp=0xc00014a000 m=nil [runnable]:
+runtime.gopark(0xc000109a88?, 0xc000070000?, 0x0?, 0x0?, 0xc00013fd90?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00013fd40 sp=0xc00013fd20 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00013fdb8 sp=0xc00013fd40 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00013fde0 sp=0xc00013fdb8 pc=0x36c232
+testing.(*T).Parallel(0xc000146680)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc00013fe78 sp=0xc00013fde0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyAugMinSig(0xc000146680)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:164 +0x27 fp=0xc00013ff70 sp=0xc00013fe78 pc=0x4a28c7
+testing.tRunner(0xc000146680, 0x24f070)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00013ffc0 sp=0xc00013ff70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00013ffe0 sp=0xc00013ffc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00013ffe8 sp=0xc00013ffe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 27 gp=0xc00014a1c0 m=nil [runnable]:
+runtime.gopark(0xc000109b58?, 0xc000070000?, 0x0?, 0x0?, 0xc000140de0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000140d90 sp=0xc000140d70 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000140e08 sp=0xc000140d90 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000140e30 sp=0xc000140e08 pc=0x36c232
+testing.(*T).Parallel(0xc000146820)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000140ec8 sp=0xc000140e30 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyEncodeMinSig(0xc000146820)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:184 +0x27 fp=0xc000140f70 sp=0xc000140ec8 pc=0x4a2cc7
+testing.tRunner(0xc000146820, 0x24f080)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000140fc0 sp=0xc000140f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000140fe0 sp=0xc000140fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000140fe8 sp=0xc000140fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 29 gp=0xc00014a540 m=nil [runnable]:
+runtime.gopark(0xc000109cf8?, 0xc000070000?, 0x0?, 0x0?, 0xc000150b80?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000150b30 sp=0xc000150b10 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000150ba8 sp=0xc000150b30 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000150bd0 sp=0xc000150ba8 pc=0x36c232
+testing.(*T).Parallel(0xc000146b60)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000150c68 sp=0xc000150bd0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignMultipleVerifyAggregateMinSig(0xc000146b60)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:255 +0x2a fp=0xc000150f70 sp=0xc000150c68 pc=0x4a390a
+testing.tRunner(0xc000146b60, 0x24f040)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000150fc0 sp=0xc000150f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000150fe0 sp=0xc000150fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000150fe8 sp=0xc000150fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 30 gp=0xc00014a700 m=nil [runnable]:
+runtime.gopark(0xc000109dc8?, 0xc000070000?, 0x0?, 0x0?, 0xc000151d50?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000151d00 sp=0xc000151ce0 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000151d78 sp=0xc000151d00 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000151da0 sp=0xc000151d78 pc=0x36c232
+testing.(*T).Parallel(0xc000146d00)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000151e38 sp=0xc000151da0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestBatchUncompressMinSig(0xc000146d00)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:335 +0x2a fp=0xc000151f70 sp=0xc000151e38 pc=0x4a488a
+testing.tRunner(0xc000146d00, 0x24efc0)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000151fc0 sp=0xc000151f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000151fe0 sp=0xc000151fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000151fe8 sp=0xc000151fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 31 gp=0xc00014a8c0 m=nil [runnable]:
+runtime.gopark(0xc000109e98?, 0xc000070000?, 0x0?, 0x0?, 0xc000152d70?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000152d20 sp=0xc000152d00 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000152d98 sp=0xc000152d20 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000152dc0 sp=0xc000152d98 pc=0x36c232
+testing.(*T).Parallel(0xc000146ea0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000152e58 sp=0xc000152dc0 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestSignVerifyAggregateValidatesInfinitePubkeyMinSig(0xc000146ea0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:567 +0x2a fp=0xc000152f70 sp=0xc000152e58 pc=0x4a906a
+testing.tRunner(0xc000146ea0, 0x24f060)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000152fc0 sp=0xc000152f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000152fe0 sp=0xc000152fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000152fe8 sp=0xc000152fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 32 gp=0xc00014aa80 m=nil [runnable]:
+runtime.gopark(0xc000154088?, 0xc000070000?, 0x0?, 0x0?, 0xc000153d28?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000153cd8 sp=0xc000153cb8 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000153d50 sp=0xc000153cd8 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc000153d78 sp=0xc000153d50 pc=0x36c232
+testing.(*T).Parallel(0xc000147040)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc000153e10 sp=0xc000153d78 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestEmptyMessageMinSig(0xc000147040)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:613 +0x2a fp=0xc000153f70 sp=0xc000153e10 pc=0x4a966a
+testing.tRunner(0xc000147040, 0x24efd0)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc000153fc0 sp=0xc000153f70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc000153fe0 sp=0xc000153fc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000153fe8 sp=0xc000153fe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 33 gp=0xc00014ac40 m=nil [runnable]:
+runtime.gopark(0xc000154158?, 0xc000070000?, 0x0?, 0x0?, 0xc00014cd38?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00014cce8 sp=0xc00014ccc8 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00014cd60 sp=0xc00014cce8 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00014cd88 sp=0xc00014cd60 pc=0x36c232
+testing.(*T).Parallel(0xc0001471e0)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc00014ce20 sp=0xc00014cd88 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestEmptySignatureMinSig(0xc0001471e0)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:628 +0x2a fp=0xc00014cf70 sp=0xc00014ce20 pc=0x4a99ca
+testing.tRunner(0xc0001471e0, 0x24efe0)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00014cfc0 sp=0xc00014cf70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00014cfe0 sp=0xc00014cfc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00014cfe8 sp=0xc00014cfe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 34 gp=0xc00014ae00 m=nil [runnable]:
+runtime.gopark(0xc000154228?, 0xc000070000?, 0x0?, 0x0?, 0xc00014dde8?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00014dd98 sp=0xc00014dd78 pc=0x3a056e
+runtime.chanrecv(0xc0000242a0, 0x0, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00014de10 sp=0xc00014dd98 pc=0x36c5ff
+runtime.chanrecv1(0x510700?, 0x211120?)
+	/usr/local/go/src/runtime/chan.go:442 +0x12 fp=0xc00014de38 sp=0xc00014de10 pc=0x36c232
+testing.(*T).Parallel(0xc000147380)
+	/usr/local/go/src/testing/testing.go:1483 +0x215 fp=0xc00014ded0 sp=0xc00014de38 pc=0x43f4d5
+github.com/supranational/blst/bindings/go.TestMultiScalarP2(0xc000147380)
+	/home/vtamara/comp/go/blst/bindings/go/blst_minsig_test.go:642 +0x27 fp=0xc00014df70 sp=0xc00014ded0 pc=0x4a9ce7
+testing.tRunner(0xc000147380, 0x24f020)
+	/usr/local/go/src/testing/testing.go:1689 +0xfb fp=0xc00014dfc0 sp=0xc00014df70 pc=0x43f77b
+testing.(*T).Run.gowrap1()
+	/usr/local/go/src/testing/testing.go:1742 +0x25 fp=0xc00014dfe0 sp=0xc00014dfc0 pc=0x4407a5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00014dfe8 sp=0xc00014dfe0 pc=0x3d4ba1
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:1742 +0x390
+
+goroutine 50 gp=0xc000082380 m=nil [runnable]:
+runtime.cgocall(0x4be7b0, 0xc000042680)
+	/usr/local/go/src/runtime/cgocall.go:157 +0x4b fp=0xc000042658 sp=0xc000042620 pc=0x36a9ab
+github.com/supranational/blst/bindings/go._Cfunc_go_pairing_init(0xc0000a8000, 0x1, 0x4f4780, 0x2b)
+	_cgo_gotypes.go:1729 +0x45 fp=0xc000042680 sp=0xc000042658 pc=0x4af5c5
+github.com/supranational/blst/bindings/go.PairingCtx(0x1, {0x4f4780, 0x2b, 0x0?})
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:323 +0x89 fp=0xc0000426c0 sp=0xc000042680 pc=0x4af9e9
+github.com/supranational/blst/bindings/go.coreAggregateVerifyPkInG1.func1()
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:653 +0xb8 fp=0xc0000427e0 sp=0xc0000426c0 pc=0x4b1618
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc0000427e8 sp=0xc0000427e0 pc=0x3d4ba1
+created by github.com/supranational/blst/bindings/go.coreAggregateVerifyPkInG1 in goroutine 21
+	/home/vtamara/comp/go/blst/bindings/go/blst.go:652 +0x185
+
+rax    0x6a09e667
+rbx    0xbb67ae85
+rcx    0x3c6ef372
+rdx    0xa54ff53a
+rdi    0x87095df7
+rsi    0x26ff23f58
+rbp    0x4e2a80
+rsp    0x26ff23e10
+r8     0x510e527f
+r9     0x9b05688c
+r10    0x1f83d9ab
+r11    0x5be0cd19
+r12    0xbdb2e9d2
+r13    0x61c9cacd
+r14    0x528b379c
+r15    0x6a09e667
+rip    0x4e19e9
+rflags 0x10296
+cs     0x2b
+fs     0x0
+gs     0x0
+exit status 2
+FAIL	github.com/supranational/blst/bindings/go	0.075s
+```
+```
