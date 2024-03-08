@@ -27,6 +27,7 @@ The summary of results is:
 | 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 28 | 28 | 28 | 0 | No |
 | 3 | AMD Ryzen 5 4600G 3700.01 MHz | 28 | 28 | 28 | 28 | Yes |
 | 4 | AMD FX(tm)-8350  4000.42 MHz | 0 | 0 | 28 |  0 | No |
+| 5 | AMD Ryzen 5 2600 3400.01 MHz (g) | 28 | 28 | 28 | 28  | Yes |
 
 
 # 1. Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz (c)
@@ -3209,3 +3210,31 @@ cs     0x2b
 fs     0x0
 gs     0x0
 ```
+
+# 5. AMD Ryzen 5 2600 3400.01 MHz (g)
+
+## 5.1 dmesg output
+
+```
+cpu0 at mainbus0: apid 0 (boot processor)
+cpu0: AMD Ryzen 5 2600 Six-Core Processor, 3400.01 MHz, 17-08-02, patch 08008206
+cpu0: FPU,VME,DE,PSE,TSC,MSR,PAE,MCE,CX8,APIC,SEP,MTRR,PGE,MCA,CMOV,PAT,PSE36,CFLUSH,MMX,FXSR,SSE,SSE2,HTT,SSE3,PCLMUL,MWAIT,SSSE3,FMA3,CX16,SSE4.1,SSE4.2,MOVBE,POPCNT,AES,XSAVE,AVX,F16C,RDRAND,NXE,MMXX,FFXSR,PAGE1GB,RDTSCP,LONG,LAHF,CMPLEG,SVM,EAPICSP,AMCR8,ABM,SSE4A,MASSE,3DNOWP,OSVW,SKINIT,TCE,TOPEXT,CPCTR,DBKP,PCTRL3,MWAITX,HWPSTATE,ITSC,FSGSBASE,BMI1,AVX2,SMEP,BMI2,RDSEED,ADX,SMAP,CLFLUSHOPT,SHA,IBPB,XSAVEOPT,XSAVEC,XGETBV1,XSAVES
+cpu0: 32KB 64b/line 8-way D-cache, 64KB 64b/line 4-way I-cache, 512KB 64b/line 8-way L2 cache, 8MB 64b/line 16-way L3 cache
+cpu0: smt 0, core 0, package 0
+cpu0: apic clock running at 100MHz
+cpu0: mwait min=64, max=64, C-substates=1.1, IBE
+acpicpu0 at acpi0: C2(0@400 io@0x414), C1(0@1 mwait), PSS
+cpu0: 3400 MHz: speeds: 3400 2800 1550 MHz
+```
+
+## 5.2 Non-portable tests
+
+All passing, like in [3.2](https://github.com/vtamara/blst/wiki/Segmentation-fault-in-some-machines-and-not-in-others-using-OpenBSD-adJ74#31-dmesg)
+
+## 5.3 Portable tests
+
+All passing, like in [3.3](https://github.com/vtamara/blst/wiki/Segmentation-fault-in-some-machines-and-not-in-others-using-OpenBSD-adJ74#32-tests-non-portable)
+
+## 5.4 ANR output
+
+Corect like in [3.4](https://github.com/vtamara/blst/wiki/Segmentation-fault-in-some-machines-and-not-in-others-using-OpenBSD-adJ74#34-anr-output)
