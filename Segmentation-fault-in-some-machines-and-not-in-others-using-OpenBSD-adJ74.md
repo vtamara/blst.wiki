@@ -14,10 +14,11 @@ CGO_CFLAGS="-O2 -D__BLST_PORTABLE__" go test -v
 
 Summary of results
 
-| Processor | Non-portable running | Non-portable passing |  Portable running | Portable passing |
-|---|---|---|---|---|
-| Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz | 0 | 0 | 0 | 0 |
-| Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 29 | 29 | 28 | 0 |
+| # | Processor | Non-portable running | Non-portable passing |  Portable running | Portable passing |
+|---|---|---|---|---|---|
+| 1 | Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz | 0 | 0 | 28 | 0 |
+| 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 29 | 29 | 28 | 0 |
+| 3 | AMD Ryzen 5 4600G 3700.01 MHz | 29 | 29 | 29 | 29 |
 
 
 
@@ -1692,4 +1693,260 @@ fs     0x0
 gs     0x0
 exit status 2
 FAIL	github.com/supranational/blst/bindings/go	0.072s
+```
+
+
+# 3. AMD Ryzen 5 4600G  3700.01 MHz (kadosh)
+
+# 3.1 dmesg
+
+```
+cpu0: AMD Ryzen 5 4600G with Radeon Graphics, 3700.01 MHz, 17-60-01, patch 08600106
+cpu0: FPU,VME,DE,PSE,TSC,MSR,PAE,MCE,CX8,APIC,SEP,MTRR,PGE,MCA,CMOV,PAT,PSE36,CFLUSH,MMX,FXSR,SSE,SSE2,HTT,SSE3,PCLMUL,MWAIT,SSSE3,FMA3,CX16,SSE4.1,SSE4.2,x2APIC,MOVBE,POPCNT,AES,XSAVE,AVX,F16C,RDRAND,NXE,MMXX,FFXSR,PAGE1GB,RDTSCP,LONG,LAHF,CMPLEG,SVM,EAPICSP,AMCR8,ABM,SSE4A,MASSE,3DNOWP,OSVW,IBS,SKINIT,TCE,TOPEXT,CPCTR,DBKP,PCTRL3,MWAITX,HWPSTATE,ITSC,FSGSBASE,BMI1,AVX2,SMEP,BMI2,PQM,RDSEED,ADX,SMAP,CLFLUSHOPT,CLWB,SHA,UMIP,IBPB,IBRS,STIBP,IBRS_PREF,IBRS_SM,SSBD,XSAVEOPT,XSAVEC,XGETBV1,XSAVES
+cpu0: 32KB 64b/line 8-way D-cache, 32KB 64b/line 8-way I-cache, 512KB 64b/line 8-way L2 cache, 4MB 64b/line 16-way L3 cache
+cpu0: smt 0, core 0, package 0
+cpu0: apic clock running at 100MHz
+cpu0: mwait min=64, max=64, C-substates=1.1, IBE
+acpicpu0 at acpi0: C3(0@350 io@0x415), C2(0@18 io@0x414), C1(0@1 mwait), PSS
+cpu0: 3700 MHz: speeds: 3700 1700 1400 MHz
+```
+
+# 3.2 Tests non portable
+
+```
+=== RUN   TestG1HashToCurve
+=== PAUSE TestG1HashToCurve
+=== RUN   TestG2HashToCurve
+=== PAUSE TestG2HashToCurve
+=== RUN   TestExpandMessageXmd
+=== PAUSE TestExpandMessageXmd
+=== RUN   TestMillerLoopN
+=== PAUSE TestMillerLoopN
+=== RUN   TestInfinityMinPk
+=== PAUSE TestInfinityMinPk
+=== RUN   TestSerdesMinPk
+=== PAUSE TestSerdesMinPk
+=== RUN   TestSignVerifyMinPk
+=== PAUSE TestSignVerifyMinPk
+=== RUN   TestSignVerifyAugMinPk
+=== PAUSE TestSignVerifyAugMinPk
+=== RUN   TestSignVerifyEncodeMinPk
+=== PAUSE TestSignVerifyEncodeMinPk
+=== RUN   TestSignVerifyAggregateMinPk
+=== PAUSE TestSignVerifyAggregateMinPk
+=== RUN   TestSignMultipleVerifyAggregateMinPk
+=== PAUSE TestSignMultipleVerifyAggregateMinPk
+=== RUN   TestBatchUncompressMinPk
+=== PAUSE TestBatchUncompressMinPk
+=== RUN   TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+=== PAUSE TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+=== RUN   TestEmptyMessageMinPk
+=== PAUSE TestEmptyMessageMinPk
+=== RUN   TestEmptySignatureMinPk
+=== PAUSE TestEmptySignatureMinPk
+=== RUN   TestMultiScalarP1
+=== PAUSE TestMultiScalarP1
+=== RUN   TestInfinityMinSig
+=== PAUSE TestInfinityMinSig
+=== RUN   TestSerdesMinSig
+=== PAUSE TestSerdesMinSig
+=== RUN   TestSignVerifyMinSig
+=== PAUSE TestSignVerifyMinSig
+=== RUN   TestSignVerifyAugMinSig
+=== PAUSE TestSignVerifyAugMinSig
+=== RUN   TestSignVerifyEncodeMinSig
+=== PAUSE TestSignVerifyEncodeMinSig
+=== RUN   TestSignVerifyAggregateMinSig
+=== PAUSE TestSignVerifyAggregateMinSig
+=== RUN   TestSignMultipleVerifyAggregateMinSig
+=== PAUSE TestSignMultipleVerifyAggregateMinSig
+=== RUN   TestBatchUncompressMinSig
+=== PAUSE TestBatchUncompressMinSig
+=== RUN   TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+=== PAUSE TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+=== RUN   TestEmptyMessageMinSig
+=== PAUSE TestEmptyMessageMinSig
+=== RUN   TestEmptySignatureMinSig
+=== PAUSE TestEmptySignatureMinSig
+=== RUN   TestMultiScalarP2
+=== PAUSE TestMultiScalarP2
+=== CONT  TestG1HashToCurve
+=== CONT  TestEmptySignatureMinPk
+=== CONT  TestSignVerifyAugMinPk
+=== CONT  TestSignVerifyMinSig
+--- PASS: TestEmptySignatureMinPk (0.00s)
+=== CONT  TestSerdesMinSig
+=== CONT  TestSignVerifyAggregateMinSig
+=== CONT  TestEmptyMessageMinSig
+--- PASS: TestSerdesMinSig (0.00s)
+=== CONT  TestInfinityMinSig
+--- PASS: TestInfinityMinSig (0.00s)
+=== CONT  TestMultiScalarP1
+--- PASS: TestEmptyMessageMinSig (0.00s)
+=== CONT  TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+--- PASS: TestSignVerifyAugMinPk (0.00s)
+=== CONT  TestBatchUncompressMinSig
+--- PASS: TestSignVerifyMinSig (0.01s)
+=== CONT  TestSignMultipleVerifyAggregateMinSig
+--- PASS: TestSignVerifyAggregateValidatesInfinitePubkeyMinSig (0.01s)
+=== CONT  TestMultiScalarP2
+--- PASS: TestBatchUncompressMinSig (0.01s)
+=== CONT  TestEmptySignatureMinSig
+--- PASS: TestEmptySignatureMinSig (0.00s)
+=== CONT  TestEmptyMessageMinPk
+--- PASS: TestEmptyMessageMinPk (0.00s)
+=== CONT  TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+--- PASS: TestSignVerifyAggregateValidatesInfinitePubkeyMinPk (0.02s)
+=== CONT  TestBatchUncompressMinPk
+--- PASS: TestG1HashToCurve (0.04s)
+=== CONT  TestSignMultipleVerifyAggregateMinPk
+--- PASS: TestBatchUncompressMinPk (0.03s)
+=== CONT  TestSignVerifyAggregateMinPk
+--- PASS: TestMultiScalarP1 (0.08s)
+=== CONT  TestSignVerifyEncodeMinPk
+--- PASS: TestSignVerifyEncodeMinPk (0.00s)
+=== CONT  TestSignVerifyEncodeMinSig
+--- PASS: TestSignVerifyEncodeMinSig (0.00s)
+=== CONT  TestSignVerifyAugMinSig
+--- PASS: TestSignVerifyAugMinSig (0.00s)
+=== CONT  TestInfinityMinPk
+--- PASS: TestInfinityMinPk (0.00s)
+=== CONT  TestSignVerifyMinPk
+--- PASS: TestSignVerifyMinPk (0.01s)
+=== CONT  TestSerdesMinPk
+--- PASS: TestSerdesMinPk (0.00s)
+=== CONT  TestExpandMessageXmd
+--- PASS: TestExpandMessageXmd (0.00s)
+=== CONT  TestMillerLoopN
+--- PASS: TestMillerLoopN (0.04s)
+=== CONT  TestG2HashToCurve
+--- PASS: TestG2HashToCurve (0.00s)
+--- PASS: TestSignVerifyAggregateMinSig (0.17s)
+--- PASS: TestMultiScalarP2 (0.19s)
+--- PASS: TestSignVerifyAggregateMinPk (0.23s)
+--- PASS: TestSignMultipleVerifyAggregateMinSig (0.35s)
+--- PASS: TestSignMultipleVerifyAggregateMinPk (0.53s)
+PASS
+ok  	github.com/supranational/blst/bindings/go	0.576s
+```
+
+# 3.3 Tests portable
+
+```
+=== RUN   TestG1HashToCurve
+=== PAUSE TestG1HashToCurve
+=== RUN   TestG2HashToCurve
+=== PAUSE TestG2HashToCurve
+=== RUN   TestExpandMessageXmd
+=== PAUSE TestExpandMessageXmd
+=== RUN   TestMillerLoopN
+=== PAUSE TestMillerLoopN
+=== RUN   TestInfinityMinPk
+=== PAUSE TestInfinityMinPk
+=== RUN   TestSerdesMinPk
+=== PAUSE TestSerdesMinPk
+=== RUN   TestSignVerifyMinPk
+=== PAUSE TestSignVerifyMinPk
+=== RUN   TestSignVerifyAugMinPk
+=== PAUSE TestSignVerifyAugMinPk
+=== RUN   TestSignVerifyEncodeMinPk
+=== PAUSE TestSignVerifyEncodeMinPk
+=== RUN   TestSignVerifyAggregateMinPk
+=== PAUSE TestSignVerifyAggregateMinPk
+=== RUN   TestSignMultipleVerifyAggregateMinPk
+=== PAUSE TestSignMultipleVerifyAggregateMinPk
+=== RUN   TestBatchUncompressMinPk
+=== PAUSE TestBatchUncompressMinPk
+=== RUN   TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+=== PAUSE TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+=== RUN   TestEmptyMessageMinPk
+=== PAUSE TestEmptyMessageMinPk
+=== RUN   TestEmptySignatureMinPk
+=== PAUSE TestEmptySignatureMinPk
+=== RUN   TestMultiScalarP1
+=== PAUSE TestMultiScalarP1
+=== RUN   TestInfinityMinSig
+=== PAUSE TestInfinityMinSig
+=== RUN   TestSerdesMinSig
+=== PAUSE TestSerdesMinSig
+=== RUN   TestSignVerifyMinSig
+=== PAUSE TestSignVerifyMinSig
+=== RUN   TestSignVerifyAugMinSig
+=== PAUSE TestSignVerifyAugMinSig
+=== RUN   TestSignVerifyEncodeMinSig
+=== PAUSE TestSignVerifyEncodeMinSig
+=== RUN   TestSignVerifyAggregateMinSig
+=== PAUSE TestSignVerifyAggregateMinSig
+=== RUN   TestSignMultipleVerifyAggregateMinSig
+=== PAUSE TestSignMultipleVerifyAggregateMinSig
+=== RUN   TestBatchUncompressMinSig
+=== PAUSE TestBatchUncompressMinSig
+=== RUN   TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+=== PAUSE TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+=== RUN   TestEmptyMessageMinSig
+=== PAUSE TestEmptyMessageMinSig
+=== RUN   TestEmptySignatureMinSig
+=== PAUSE TestEmptySignatureMinSig
+=== RUN   TestMultiScalarP2
+=== PAUSE TestMultiScalarP2
+=== CONT  TestG1HashToCurve
+=== CONT  TestEmptySignatureMinPk
+=== CONT  TestSignVerifyAggregateMinSig
+--- PASS: TestEmptySignatureMinPk (0.00s)
+=== CONT  TestSignVerifyEncodeMinSig
+=== CONT  TestSignVerifyAugMinPk
+=== CONT  TestBatchUncompressMinPk
+=== CONT  TestEmptyMessageMinPk
+--- PASS: TestG1HashToCurve (0.00s)
+=== CONT  TestSignVerifyAggregateValidatesInfinitePubkeyMinPk
+--- PASS: TestEmptyMessageMinPk (0.00s)
+=== CONT  TestSignVerifyAggregateMinPk
+--- PASS: TestSignVerifyEncodeMinSig (0.00s)
+=== CONT  TestSignMultipleVerifyAggregateMinPk
+--- PASS: TestSignVerifyAugMinPk (0.00s)
+=== CONT  TestSignVerifyEncodeMinPk
+--- PASS: TestSignVerifyEncodeMinPk (0.00s)
+=== CONT  TestEmptyMessageMinSig
+--- PASS: TestEmptyMessageMinSig (0.00s)
+=== CONT  TestMultiScalarP2
+--- PASS: TestSignVerifyAggregateValidatesInfinitePubkeyMinPk (0.02s)
+=== CONT  TestEmptySignatureMinSig
+--- PASS: TestEmptySignatureMinSig (0.00s)
+=== CONT  TestSerdesMinSig
+--- PASS: TestSerdesMinSig (0.00s)
+=== CONT  TestSignVerifyAugMinSig
+--- PASS: TestSignVerifyAugMinSig (0.00s)
+=== CONT  TestSignVerifyMinSig
+--- PASS: TestBatchUncompressMinPk (0.02s)
+=== CONT  TestInfinityMinSig
+--- PASS: TestInfinityMinSig (0.00s)
+=== CONT  TestInfinityMinPk
+--- PASS: TestInfinityMinPk (0.00s)
+=== CONT  TestSignVerifyMinPk
+--- PASS: TestSignVerifyMinSig (0.01s)
+=== CONT  TestSerdesMinPk
+--- PASS: TestSerdesMinPk (0.00s)
+=== CONT  TestMultiScalarP1
+--- PASS: TestSignVerifyMinPk (0.01s)
+=== CONT  TestExpandMessageXmd
+--- PASS: TestExpandMessageXmd (0.00s)
+=== CONT  TestMillerLoopN
+--- PASS: TestMillerLoopN (0.04s)
+=== CONT  TestG2HashToCurve
+--- PASS: TestG2HashToCurve (0.00s)
+=== CONT  TestBatchUncompressMinSig
+--- PASS: TestBatchUncompressMinSig (0.01s)
+=== CONT  TestSignVerifyAggregateValidatesInfinitePubkeyMinSig
+--- PASS: TestSignVerifyAggregateValidatesInfinitePubkeyMinSig (0.01s)
+=== CONT  TestSignMultipleVerifyAggregateMinSig
+--- PASS: TestMultiScalarP1 (0.09s)
+--- PASS: TestSignVerifyAggregateMinSig (0.17s)
+--- PASS: TestMultiScalarP2 (0.19s)
+--- PASS: TestSignVerifyAggregateMinPk (0.23s)
+--- PASS: TestSignMultipleVerifyAggregateMinSig (0.34s)
+--- PASS: TestSignMultipleVerifyAggregateMinPk (0.52s)
+PASS
+ok  	github.com/supranational/blst/bindings/go	0.529s
+```
+
 ```
