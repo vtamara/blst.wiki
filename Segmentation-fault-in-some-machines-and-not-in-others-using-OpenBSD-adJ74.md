@@ -12,23 +12,26 @@ go clean
 go clean -cache
 CGO_CFLAGS="-O2 -D__BLST_PORTABLE__" go build 
 CGO_CFLAGS="-O2 -D__BLST_PORTABLE__" go test -v
+cd ../../..
 git clone -bv1.7.6adJ74 git@github.com:vtamara/avalanche-network-runner
 cd avalanche-network-runner
 ./scripts/build.sh
 ./bin/avalanche-network-runner
 ```
 
-Summary of results
+The summary of results is:
 
 | # | Processor | Non-portable running | Non-portable passing |  Portable running | Portable passing | ANR runs | 
 |---|---|---|---|---|---|---|
 | 1 | Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz | 0 | 0 | 28 | 0 | No | 
 | 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 29 | 29 | 28 | 0 | No |
 | 3 | AMD Ryzen 5 4600G 3700.01 MHz | 29 | 29 | 29 | 29 | Yes |
-| 4 | AMD FX(tm)-8350  4000.42 MHz | 
+| 4 | AMD FX(tm)-8350  4000.42 MHz | 0 | 0 | 28 |  0 | 
 
 
 # 1. Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz (c)
+
+## 1.1 dmesg output
 
 ```
 cpu0 at mainbus0: apid 0 (boot processor)
@@ -43,7 +46,7 @@ cpu0: using Broadwell MDS workaround
 cpu0: Enhanced SpeedStep 3791 MHz: speeds: 3601, 3600, 3400, 3200, 3000, 2800, 2600, 2400, 2200, 2000, 1800, 1600, 1400, 1200, 1000, 800 MHz
 ```
 
-## 1.1 Non-portable test
+## 1.2 Non-portable test
 
 ```
 Caught SIGILL in blst_cgo_init, consult <blst>/bindings/go/README.md.
@@ -51,8 +54,7 @@ exit status 132
 FAIL	github.com/supranational/blst/bindings/go	0.003s
 ```
 
-## 1.2 Portable test
-
+## 1.3 Portable test
 
 ```
 === RUN   TestG1HashToCurve
@@ -797,6 +799,161 @@ gs     0x0
 exit status 2
 FAIL	github.com/supranational/blst/bindings/go	0.075s
 ```
+## 1.4 Running ANR
+
+```
+SIGSEGV: segmentation violation
+PC=0x24c04e9 m=0 sigcode=2 addr=0x24c1580
+signal arrived during cgo execution
+
+goroutine 1 gp=0xc0000061c0 m=0 mp=0x342aea0 [syscall, locked to thread]:
+runtime.cgocall(0x24a8e90, 0xc00143fbe0)
+	/usr/local/go/src/runtime/cgocall.go:157 +0x4b fp=0xc00143fbb8 sp=0xc00143fb80 pc=0x14bf7eb
+github.com/supranational/blst/bindings/go._Cfunc_blst_keygen(0xc0014d6140, 0xc0014d6120, 0x20, 0x0, 0x0)
+	_cgo_gotypes.go:467 +0x45 fp=0xc00143fbe0 sp=0xc00143fbb8 pc=0x1a70145
+github.com/supranational/blst/bindings/go.KeyGen({0xc0014d6120, 0x20, 0xc0014ea150?}, {0x0, 0x0, 0xc0014ea138?})
+	/home/vtamara/go/pkg/mod/github.com/supranational/blst@v0.3.11/bindings/go/blst.go:225 +0x95 fp=0xc00143fc20 sp=0xc00143fbe0 pc=0x1a732b5
+github.com/ava-labs/avalanchego/utils/crypto/bls.NewSecretKey()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/avalanchego@v1.11.1-0.20240305234246-686623b8073f/utils/crypto/bls/secret.go:36 +0x52 fp=0xc00143fc68 sp=0xc00143fc20 pc=0x1a7deb2
+github.com/ava-labs/coreth/utils.TestSnowContext()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/utils/snow.go:15 +0x17 fp=0xc00143fcc8 sp=0xc00143fc68 pc=0x1baf937
+github.com/ava-labs/coreth/params.init()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/params/config.go:67 +0x295 fp=0xc00143fe20 sp=0xc00143fcc8 pc=0x1bdf5b5
+runtime.doInit1(0x25901d0)
+	/usr/local/go/src/runtime/proc.go:7172 +0xd7 fp=0xc00143ff50 sp=0xc00143fe20 pc=0x1505ad7
+runtime.doInit(...)
+	/usr/local/go/src/runtime/proc.go:7139
+runtime.main()
+	/usr/local/go/src/runtime/proc.go:253 +0x345 fp=0xc00143ffe0 sp=0xc00143ff50 pc=0x14f7585
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00143ffe8 sp=0xc00143ffe0 pc=0x152f7c1
+
+goroutine 2 gp=0xc000006c40 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006efa8 sp=0xc00006ef88 pc=0x14f790e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.forcegchelper()
+	/usr/local/go/src/runtime/proc.go:326 +0xa5 fp=0xc00006efe0 sp=0xc00006efa8 pc=0x14f7785
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006efe8 sp=0xc00006efe0 pc=0x152f7c1
+created by runtime.init.6 in goroutine 1
+	/usr/local/go/src/runtime/proc.go:314 +0x1a
+
+goroutine 3 gp=0xc000007180 m=nil [GC sweep wait]:
+runtime.gopark(0x1?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006f780 sp=0xc00006f760 pc=0x14f790e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.bgsweep(0xc00007e000)
+	/usr/local/go/src/runtime/mgcsweep.go:318 +0xdf fp=0xc00006f7c8 sp=0xc00006f780 pc=0x14e1a3f
+runtime.gcenable.gowrap1()
+	/usr/local/go/src/runtime/mgc.go:203 +0x25 fp=0xc00006f7e0 sp=0xc00006f7c8 pc=0x14d6385
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006f7e8 sp=0xc00006f7e0 pc=0x152f7c1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:203 +0x66
+
+goroutine 4 gp=0xc000007340 m=nil [GC scavenge wait]:
+runtime.gopark(0x10000?, 0x907bd8?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006ff78 sp=0xc00006ff58 pc=0x14f790e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.(*scavengerState).park(0x3428c40)
+	/usr/local/go/src/runtime/mgcscavenge.go:425 +0x49 fp=0xc00006ffa8 sp=0xc00006ff78 pc=0x14df409
+runtime.bgscavenge(0xc00007e000)
+	/usr/local/go/src/runtime/mgcscavenge.go:658 +0x59 fp=0xc00006ffc8 sp=0xc00006ffa8 pc=0x14df999
+runtime.gcenable.gowrap2()
+	/usr/local/go/src/runtime/mgc.go:204 +0x25 fp=0xc00006ffe0 sp=0xc00006ffc8 pc=0x14d6325
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006ffe8 sp=0xc00006ffe0 pc=0x152f7c1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:204 +0xa5
+
+goroutine 5 gp=0xc000007c00 m=nil [finalizer wait]:
+runtime.gopark(0xc00006e648?, 0x14c98a5?, 0xa8?, 0x1?, 0xc0000061c0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006e620 sp=0xc00006e600 pc=0x14f790e
+runtime.runfinq()
+	/usr/local/go/src/runtime/mfinal.go:194 +0x107 fp=0xc00006e7e0 sp=0xc00006e620 pc=0x14d53c7
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006e7e8 sp=0xc00006e7e0 pc=0x152f7c1
+created by runtime.createfing in goroutine 1
+	/usr/local/go/src/runtime/mfinal.go:164 +0x3d
+
+goroutine 6 gp=0xc00027b880 m=nil [GC worker (idle)]:
+runtime.gopark(0xc0000707b8?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000070750 sp=0xc000070730 pc=0x14f790e
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1310 +0xe5 fp=0xc0000707e0 sp=0xc000070750 pc=0x14d83e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc0000707e8 sp=0xc0000707e0 pc=0x152f7c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 7 gp=0xc00027ba40 m=nil [GC worker (idle)]:
+runtime.gopark(0xc000070fb8?, 0x3?, 0x2a?, 0xba?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000070f50 sp=0xc000070f30 pc=0x14f790e
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1310 +0xe5 fp=0xc000070fe0 sp=0xc000070f50 pc=0x14d83e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000070fe8 sp=0xc000070fe0 pc=0x152f7c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 18 gp=0xc000102380 m=nil [GC worker (idle)]:
+runtime.gopark(0xc00006a7b8?, 0x3?, 0xec?, 0x53?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006a750 sp=0xc00006a730 pc=0x14f790e
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1310 +0xe5 fp=0xc00006a7e0 sp=0xc00006a750 pc=0x14d83e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006a7e8 sp=0xc00006a7e0 pc=0x152f7c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 34 gp=0xc0004e2000 m=3 mp=0xc000075008 [running]:
+	goroutine running on other thread; stack unavailable
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 19 gp=0xc0004e2700 m=nil [chan receive]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000071ef8 sp=0xc000071ed8 pc=0x14f790e
+runtime.chanrecv(0xc000244300, 0xc000071fb8, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc000071f70 sp=0xc000071ef8 pc=0x14c1dff
+runtime.chanrecv2(0x0?, 0x0?)
+	/usr/local/go/src/runtime/chan.go:447 +0x12 fp=0xc000071f98 sp=0xc000071f70 pc=0x14c1a32
+github.com/ava-labs/coreth/metrics.(*meterArbiter).tick(...)
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/metrics/meter.go:293
+github.com/ava-labs/coreth/metrics.NewMeter.gowrap2()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/metrics/meter.go:56 +0x65 fp=0xc000071fe0 sp=0xc000071f98 pc=0x1ba41c5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000071fe8 sp=0xc000071fe0 pc=0x152f7c1
+created by github.com/ava-labs/coreth/metrics.NewMeter in goroutine 1
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/metrics/meter.go:56 +0xc5
+
+rax    0x6a09e667
+rbx    0xbb67ae85
+rcx    0x3c6ef372
+rdx    0xa54ff53a
+rdi    0x87095df7
+rsi    0x7a8f22dad978
+rbp    0x24c1580
+rsp    0x7a8f22dad870
+r8     0x510e527f
+r9     0x9b05688c
+r10    0x1f83d9ab
+r11    0x5be0cd19
+r12    0xbdb2e9d2
+r13    0x61c9cacd
+r14    0x528b379c
+r15    0x6a09e667
+rip    0x24c04e9
+rflags 0x10296
+cs     0x2b
+fs     0x0
+gs     0x0
+```
+
 
 # 2. Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz (selah) 
 
@@ -1701,6 +1858,165 @@ exit status 2
 FAIL	github.com/supranational/blst/bindings/go	0.072s
 ```
 
+## 2.4 ANR otput
+
+```
+SIGSEGV: segmentation violation
+PC=0x24c04e9 m=0 sigcode=2 addr=0x24c1580
+signal arrived during cgo execution
+
+goroutine 1 gp=0xc0000061c0 m=0 mp=0x342aea0 [syscall, locked to thread]:
+runtime.cgocall(0x24a8e90, 0xc00113fbe0)
+	/usr/local/go/src/runtime/cgocall.go:157 +0x4b fp=0xc00113fbb8 sp=0xc00113fb80 pc=0x14bf7eb
+github.com/supranational/blst/bindings/go._Cfunc_blst_keygen(0xc0009fb760, 0xc0009fb740, 0x20, 0x0, 0x0)
+	_cgo_gotypes.go:467 +0x45 fp=0xc00113fbe0 sp=0xc00113fbb8 pc=0x1a70145
+github.com/supranational/blst/bindings/go.KeyGen({0xc0009fb740, 0x20, 0xc0009ef618?}, {0x0, 0x0, 0xc0009ef600?})
+	/home/vtamara/go/pkg/mod/github.com/supranational/blst@v0.3.11/bindings/go/blst.go:225 +0x95 fp=0xc00113fc20 sp=0xc00113fbe0 pc=0x1a732b5
+github.com/ava-labs/avalanchego/utils/crypto/bls.NewSecretKey()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/avalanchego@v1.11.1-0.20240305234246-686623b8073f/utils/crypto/bls/secret.go:36 +0x52 fp=0xc00113fc68 sp=0xc00113fc20 pc=0x1a7deb2
+github.com/ava-labs/coreth/utils.TestSnowContext()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/utils/snow.go:15 +0x17 fp=0xc00113fcc8 sp=0xc00113fc68 pc=0x1baf937
+github.com/ava-labs/coreth/params.init()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/params/config.go:67 +0x295 fp=0xc00113fe20 sp=0xc00113fcc8 pc=0x1bdf5b5
+runtime.doInit1(0x25901d0)
+	/usr/local/go/src/runtime/proc.go:7172 +0xd7 fp=0xc00113ff50 sp=0xc00113fe20 pc=0x1505ad7
+runtime.doInit(...)
+	/usr/local/go/src/runtime/proc.go:7139
+runtime.main()
+	/usr/local/go/src/runtime/proc.go:253 +0x345 fp=0xc00113ffe0 sp=0xc00113ff50 pc=0x14f7585
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00113ffe8 sp=0xc00113ffe0 pc=0x152f7c1
+
+goroutine 2 gp=0xc000006c40 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006efa8 sp=0xc00006ef88 pc=0x14f790e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.forcegchelper()
+	/usr/local/go/src/runtime/proc.go:326 +0xa5 fp=0xc00006efe0 sp=0xc00006efa8 pc=0x14f7785
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006efe8 sp=0xc00006efe0 pc=0x152f7c1
+created by runtime.init.6 in goroutine 1
+	/usr/local/go/src/runtime/proc.go:314 +0x1a
+
+goroutine 3 gp=0xc000007180 m=nil [GC sweep wait]:
+runtime.gopark(0x1?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006f780 sp=0xc00006f760 pc=0x14f790e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.bgsweep(0xc00007e000)
+	/usr/local/go/src/runtime/mgcsweep.go:318 +0xdf fp=0xc00006f7c8 sp=0xc00006f780 pc=0x14e1a3f
+runtime.gcenable.gowrap1()
+	/usr/local/go/src/runtime/mgc.go:203 +0x25 fp=0xc00006f7e0 sp=0xc00006f7c8 pc=0x14d6385
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006f7e8 sp=0xc00006f7e0 pc=0x152f7c1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:203 +0x66
+
+goroutine 4 gp=0xc000007340 m=nil [GC scavenge wait]:
+runtime.gopark(0x10000?, 0x907bd8?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006ff78 sp=0xc00006ff58 pc=0x14f790e
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:408
+runtime.(*scavengerState).park(0x3428c40)
+	/usr/local/go/src/runtime/mgcscavenge.go:425 +0x49 fp=0xc00006ffa8 sp=0xc00006ff78 pc=0x14df409
+runtime.bgscavenge(0xc00007e000)
+	/usr/local/go/src/runtime/mgcscavenge.go:658 +0x59 fp=0xc00006ffc8 sp=0xc00006ffa8 pc=0x14df999
+runtime.gcenable.gowrap2()
+	/usr/local/go/src/runtime/mgc.go:204 +0x25 fp=0xc00006ffe0 sp=0xc00006ffc8 pc=0x14d6325
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006ffe8 sp=0xc00006ffe0 pc=0x152f7c1
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:204 +0xa5
+
+goroutine 5 gp=0xc000007c00 m=nil [finalizer wait]:
+runtime.gopark(0xc00006e648?, 0x14c98a5?, 0xa8?, 0x1?, 0xc0000061c0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006e620 sp=0xc00006e600 pc=0x14f790e
+runtime.runfinq()
+	/usr/local/go/src/runtime/mfinal.go:194 +0x107 fp=0xc00006e7e0 sp=0xc00006e620 pc=0x14d53c7
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006e7e8 sp=0xc00006e7e0 pc=0x152f7c1
+created by runtime.createfing in goroutine 1
+	/usr/local/go/src/runtime/mfinal.go:164 +0x3d
+
+goroutine 6 gp=0xc00027b880 m=nil [GC worker (idle)]:
+runtime.gopark(0x34943c0?, 0x3?, 0x73?, 0xd4?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000070750 sp=0xc000070730 pc=0x14f790e
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1310 +0xe5 fp=0xc0000707e0 sp=0xc000070750 pc=0x14d83e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc0000707e8 sp=0xc0000707e0 pc=0x152f7c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 18 gp=0xc0004e0000 m=nil [GC worker (idle)]:
+runtime.gopark(0x34943c0?, 0x3?, 0x1?, 0xbe?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006a750 sp=0xc00006a730 pc=0x14f790e
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1310 +0xe5 fp=0xc00006a7e0 sp=0xc00006a750 pc=0x14d83e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006a7e8 sp=0xc00006a7e0 pc=0x152f7c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 7 gp=0xc00027ba40 m=nil [GC worker (idle)]:
+runtime.gopark(0x34943c0?, 0x3?, 0x5b?, 0xc?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc000070f50 sp=0xc000070f30 pc=0x14f790e
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1310 +0xe5 fp=0xc000070fe0 sp=0xc000070f50 pc=0x14d83e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc000070fe8 sp=0xc000070fe0 pc=0x152f7c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 19 gp=0xc0004e01c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x34943c0?, 0x1?, 0x40?, 0xa3?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006af50 sp=0xc00006af30 pc=0x14f790e
+runtime.gcBgMarkWorker()
+	/usr/local/go/src/runtime/mgc.go:1310 +0xe5 fp=0xc00006afe0 sp=0xc00006af50 pc=0x14d83e5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006afe8 sp=0xc00006afe0 pc=0x152f7c1
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:1234 +0x1c
+
+goroutine 8 gp=0xc000102c40 m=nil [chan receive]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:402 +0xce fp=0xc00006b6f8 sp=0xc00006b6d8 pc=0x14f790e
+runtime.chanrecv(0xc00009a3c0, 0xc00006b7b8, 0x1)
+	/usr/local/go/src/runtime/chan.go:583 +0x3bf fp=0xc00006b770 sp=0xc00006b6f8 pc=0x14c1dff
+runtime.chanrecv2(0x0?, 0x0?)
+	/usr/local/go/src/runtime/chan.go:447 +0x12 fp=0xc00006b798 sp=0xc00006b770 pc=0x14c1a32
+github.com/ava-labs/coreth/metrics.(*meterArbiter).tick(...)
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/metrics/meter.go:293
+github.com/ava-labs/coreth/metrics.NewMeter.gowrap2()
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/metrics/meter.go:56 +0x65 fp=0xc00006b7e0 sp=0xc00006b798 pc=0x1ba41c5
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_amd64.s:1695 +0x1 fp=0xc00006b7e8 sp=0xc00006b7e0 pc=0x152f7c1
+created by github.com/ava-labs/coreth/metrics.NewMeter in goroutine 1
+	/home/vtamara/go/pkg/mod/github.com/vtamara/coreth@v0.13.0-rc.0.0.20240305224921-6c52870ee82f/metrics/meter.go:56 +0xc5
+
+rax    0x6a09e667
+rbx    0xbb67ae85
+rcx    0x3c6ef372
+rdx    0xa54ff53a
+rdi    0x87095df7
+rsi    0x742dcdc9a298
+rbp    0x24c1580
+rsp    0x742dcdc9a190
+r8     0x510e527f
+r9     0x9b05688c
+r10    0x1f83d9ab
+r11    0x5be0cd19
+r12    0xbdb2e9d2
+r13    0x61c9cacd
+r14    0x528b379c
+r15    0x6a09e667
+rip    0x24c04e9
+rflags 0x10296
+cs     0x2b
+fs     0x0
+gs     0x0
+```
 
 # 3. AMD Ryzen 5 4600G  3700.01 MHz (kadosh)
 
@@ -1957,6 +2273,8 @@ ok  	github.com/supranational/blst/bindings/go	0.529s
 
 
 # 4. AMD FX(tm)-8350 Eight-Core Processor, 4000.42
+
+## 4.1 dmesg output
 ```
 cpu0: AMD FX(tm)-8350 Eight-Core Processor, 4334.60 MHz, 15-02-00, patch 0600081f
 cpu0: FPU,VME,DE,PSE,TSC,MSR,PAE,MCE,CX8,APIC,SEP,MTRR,PGE,MCA,CMOV,PAT,PSE36,CFLUSH,MMX,FXSR,SSE,SSE2,HTT,SSE3,PCLMUL,MWAIT,SSSE3,FMA3,CX16,SSE4.1,SSE4.2,POPCNT,AES,XSAVE,AVX,F16C,NXE,MMXX,FFXSR,PAGE1GB,RDTSCP,LONG,LAHF,CMPLEG,SVM,EAPICSP,AMCR8,ABM,SSE4A,MASSE,3DNOWP,OSVW,IBS,XOP,SKINIT,WDT,FMA4,TCE,NODEID,TBM,TOPEXT,CPCTR,HWPSTATE,ITSC,BMI1
@@ -1966,5 +2284,14 @@ cpu0: apic clock running at 216MHz
 cpu0: mwait min=64, max=64, IBE
 acpicpu0 at acpi0: C2(0@100 io@0x815), C1(@1 halt!), PSS
 cpu0: 4334 MHz: speeds: 4000 3400 2800 2100 1400 MHz
+```
+
+## 4.2 Nonportable tests
 
 ```
+Caught SIGILL in blst_cgo_init, consult <blst>/bindings/go/README.md.
+exit status 132
+FAIL    github.com/supranational/blst/bindings/go       0.003s
+```
+
+## 4.3 Portable tests 
