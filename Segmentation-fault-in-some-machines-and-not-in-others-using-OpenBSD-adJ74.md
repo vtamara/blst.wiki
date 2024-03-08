@@ -1,6 +1,6 @@
-In the context of porting Avalanche tools to OpenBSD/adJ 7.4 (see https://github.com/vtamara/avalanchego/wiki/A-local-environment-in-OpenBSD-adJ-7.4-for-Avalanche) we found segmentation faults and traced them to blst.
+In the context of [porting Avalanche tools to OpenBSD/adJ 7.4](https://github.com/vtamara/avalanchego/wiki/A-local-environment-in-OpenBSD-adJ-7.4-for-Avalanche) we experienced segmentation faults and traced them to `blst`.
 
-We compiled and tested `blst` in different CPUS all of them running OpenBSD/adJ 7.4 wih `go 1.22.0` we tested non-portable and portable builds as follows:
+We compiled and tested `blst` in different CPUS all of them running OpenBSD/adJ 7.4 wih `llvm 13.0.0` and  `go 1.22.0` we tested non-portable and portable builds as follows:
 
 ```
 dmesg | grep cpu0
@@ -24,8 +24,8 @@ The summary of results is:
 | # | Processor | Non-portable running | Non-portable passing |  Portable running | Portable passing | ANR runs | 
 |---|---|---|---|---|---|---|
 | 1 | Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz | 0 | 0 | 28 | 0 | No | 
-| 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 29 | 29 | 28 | 0 | No |
-| 3 | AMD Ryzen 5 4600G 3700.01 MHz | 29 | 29 | 29 | 29 | Yes |
+| 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 28 | 28 | 28 | 0 | No |
+| 3 | AMD Ryzen 5 4600G 3700.01 MHz | 28 | 28 | 28 | 28 | Yes |
 | 4 | AMD FX(tm)-8350  4000.42 MHz | 0 | 0 | 28 |  0 | No |
 
 
