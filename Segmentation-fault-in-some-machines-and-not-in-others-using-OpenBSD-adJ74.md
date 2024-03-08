@@ -1,3 +1,5 @@
+In the context of porting Avalanche tools to OpenBSD/adJ 7.4 (see https://github.com/vtamara/avalanchego/wiki/A-local-environment-in-OpenBSD-adJ-7.4-for-Avalanche) we found segmentation faults and traced them to blst.
+
 We compiled and tested `blst` in different CPUS all of them running OpenBSD/adJ 7.4 wih `go 1.22.0` we tested non-portable and portable builds as follows:
 
 ```
@@ -10,16 +12,20 @@ go clean
 go clean -cache
 CGO_CFLAGS="-O2 -D__BLST_PORTABLE__" go build 
 CGO_CFLAGS="-O2 -D__BLST_PORTABLE__" go test -v
+git clone -bv1.7.6adJ74 git@github.com:vtamara/avalanche-network-runner
+cd avalanche-network-runner
+./scripts/build.sh
+./bin/avalanche-network-runner
 ```
 
 Summary of results
 
-| # | Processor | Non-portable running | Non-portable passing |  Portable running | Portable passing |
-|---|---|---|---|---|---|
-| 1 | Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz | 0 | 0 | 28 | 0 |
-| 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 29 | 29 | 28 | 0 |
-| 3 | AMD Ryzen 5 4600G 3700.01 MHz | 29 | 29 | 29 | 29 |
-
+| # | Processor | Non-portable running | Non-portable passing |  Portable running | Portable passing | ANR runs | 
+|---|---|---|---|---|---|---|
+| 1 | Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz | 0 | 0 | 28 | 0 | No | 
+| 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 29 | 29 | 28 | 0 | No |
+| 3 | AMD Ryzen 5 4600G 3700.01 MHz | 29 | 29 | 29 | 29 | Yes |
+| 4 | AMD FX(tm)-8350  4000.42 MHz | 
 
 
 # 1. Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz (c)
@@ -1948,5 +1954,17 @@ ok  	github.com/supranational/blst/bindings/go	0.576s
 PASS
 ok  	github.com/supranational/blst/bindings/go	0.529s
 ```
+
+
+# 4. AMD FX(tm)-8350 Eight-Core Processor, 4000.42
+```
+cpu0: AMD FX(tm)-8350 Eight-Core Processor, 4334.60 MHz, 15-02-00, patch 0600081f
+cpu0: FPU,VME,DE,PSE,TSC,MSR,PAE,MCE,CX8,APIC,SEP,MTRR,PGE,MCA,CMOV,PAT,PSE36,CFLUSH,MMX,FXSR,SSE,SSE2,HTT,SSE3,PCLMUL,MWAIT,SSSE3,FMA3,CX16,SSE4.1,SSE4.2,POPCNT,AES,XSAVE,AVX,F16C,NXE,MMXX,FFXSR,PAGE1GB,RDTSCP,LONG,LAHF,CMPLEG,SVM,EAPICSP,AMCR8,ABM,SSE4A,MASSE,3DNOWP,OSVW,IBS,XOP,SKINIT,WDT,FMA4,TCE,NODEID,TBM,TOPEXT,CPCTR,HWPSTATE,ITSC,BMI1
+cpu0: 16KB 64b/line 4-way D-cache, 64KB 64b/line 2-way I-cache, 2MB 64b/line 16-way L2 cache, 8MB 64b/line 64-way L3 cache
+cpu0: smt 0, core 0, package 0
+cpu0: apic clock running at 216MHz
+cpu0: mwait min=64, max=64, IBE
+acpicpu0 at acpi0: C2(0@100 io@0x815), C1(@1 halt!), PSS
+cpu0: 4334 MHz: speeds: 4000 3400 2800 2100 1400 MHz
 
 ```
