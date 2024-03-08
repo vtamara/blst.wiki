@@ -27,7 +27,7 @@ The summary of results is:
 | 2 | Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz | 28 | 28 | 28 | 0 | No |
 | 3 | AMD Ryzen 5 4600G 3700.01 MHz | 28 | 28 | 28 | 28 | Yes |
 | 4 | AMD FX(tm)-8350  4000.42 MHz | 0 | 0 | 28 |  0 | No |
-| 5 | AMD Ryzen 5 2600 3400.01 MHz (g) | 28 | 28 | 28 | 28  | Yes |
+| 5 | AMD Ryzen 5 2600 3400.01 MHz | 28 | 28 | 28 | 28  | Yes |
 
 
 # 1. Intel(R) Core(TM) i7-4790 CPU @ 3.60GHz (c)
