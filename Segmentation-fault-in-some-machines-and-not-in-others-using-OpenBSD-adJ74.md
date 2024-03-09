@@ -2293,7 +2293,7 @@ Flags:
 Use "avalanche-network-runner [command] --help" for more information about a command.
 ```
 
-# 4. AMD FX(tm)-8350 Eight-Core Processor, 4000.42
+# 4. AMD FX(tm)-8350 Eight-Core Processor, 4000.42 (g)
 
 ## 4.1 dmesg output
 ```
